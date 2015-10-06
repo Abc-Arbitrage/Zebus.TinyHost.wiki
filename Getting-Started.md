@@ -1,21 +1,21 @@
 ### Introduction
-In this guide you will see how to create a new service using Zebus.TinyHost
-You will create a _MakeTeaService _which will react when it receives an _OrderTeaCommand_
+In this guide you will see how to create a new service using `Zebus.TinyHost`.
+You will create a `MakeTeaService` which will react when it receives an `OrderTeaCommand`.
 
 ### Prerequisites
-* You have pulled the Zebus.TinyHost repository and are able to build the solution
+* You have pulled the `Zebus.TinyHost` repository and are able to build the solution
 
 ### Creating and configuring your first service
-0. Create a new solution TinyHostDemo
-1. Create a new project for your service : MakeTeaService
-2. Add Zebus NuGet package
-3. Add Zebus.Directory.Standalone NuGet package
-	- read the Readme and double click on the .exe to start the directory
+0. Create a new solution `TinyHostDemo`
+1. Create a new project for your service : `MakeTeaService`
+2. Add the Zebus NuGet package
+3. Add the Zebus.Directory.Standalone NuGet package
+	- Read the Readme and double click on the .exe to start the directory
 4. Add the Abc.Zebus.TinyHost.csproj project to your solution
 5. Reference it in the service project
-6. Create a new Application Configuration File called **Abc.Zebus.TinyHost.exe.config** 
-    - Change the property (F4) Copy to Output Directory to Copy if newer
-    - Replace its content by:
+6. Create a new Application Configuration File called `Abc.Zebus.TinyHost.exe.config`
+    - Change the property (F4) *Copy to Output Directory to Copy if newer*
+    - Replace its content with:
 
     ```xml
     <?xml version="1.0" encoding="utf-8" ?>
@@ -39,10 +39,10 @@ You will create a _MakeTeaService _which will react when it receives an _OrderTe
       </appSettings>
     </configuration>
     ```
-7. Create a new Application Configuration File called **log4net.config**
-    - Change the property (F4) BuildAction to Content
-    - Change the property (F4) Copy to Output Directory to Copy if newer
-    - Replace its content by:
+7. Create a new Application Configuration File called `log4net.config`
+    - Change the property (F4) *BuildAction to Content*
+    - Change the property (F4) *Copy to Output Directory to Copy if newer*
+    - Replace its content with:
 
     ```xml
     <?xml version="1.0" encoding="utf-8"?>
@@ -77,22 +77,22 @@ You will create a _MakeTeaService _which will react when it receives an _OrderTe
     ```
 
 8. Build the whole solution 
-9. Change the properties of your MakeTeaService (Alt+Enter when the service is selected) 
+9. Change the properties of your `MakeTeaService` (Alt+Enter when the service is selected) 
     - In the Debug tab, check the radio button for "Start external program" and then select the **Abc.Zebus.TinyHost.exe** file **which is in the /bin/Debug directory of your service**
 directory (for the Release configuration, you should select the one in /bin/Release)
 
 10. Right click on the MakeTeaService project and click on "Set as a startup project"
 11. Run the project
 
-You should now have a correctly configured MakeTeaService, which is able to register itself on the demo directory.
+You should now have a correctly configured `MakeTeaService`, which is able to register itself on the demo directory.
 
 ### Adding messages 
 
-1. Add a new project to your solution MakeTeaService.Messages
+1. Add a new project to your solution `MakeTeaService.Messages`
 2. Create two folders
     - Commands
     - Events
-3. Inside the Commands folder, create a new class **OrderTeaCommand**
+3. Inside the Commands folder, create a new class `OrderTeaCommand`
 
     ```cs
     [ProtoContract]
@@ -103,13 +103,13 @@ You should now have a correctly configured MakeTeaService, which is able to regi
     }
     ```
 
-Every time someone wants to order cups of tea he will uses this command.
+Everytime someone wants to order cups of tea he will use this command.
 
-4. Inside the Events folder, create a new class **CupOfTeaFinished**
+4. Inside the Events folder, create a new class `CupOfTeaPrepared`
 
     ```cs
     [ProtoContract]
-    public class CupOfTeaFinished : IEvent
+    public class CupOfTeaPrepared : IEvent
     {
         
     }
@@ -118,9 +118,9 @@ As soon as the service finishes to prepare a cup of tea it will raise this event
 
 ### Handling the command
 
-1. Inside the MakeTeaService create a new folder Handlers 
-2. Add a reference to the MakeTeaService.Messages project
-2. In this folder, add a OrderTeaCommandHandler class
+1. Inside the `MakeTeaService` create a `Handlers` folder
+2. Add a reference to the `MakeTeaService.Messages` project
+2. In this folder, add a `OrderTeaCommandHandler` class
 
     ```cs
 	public class OrderTeaCommandHandler : IMessageHandler<OrderTeaCommand>
@@ -139,22 +139,22 @@ As soon as the service finishes to prepare a cup of tea it will raise this event
                 // Make a cup of tea
                 Thread.Sleep(1000);
 
-                _bus.Publish(new CupOfTeaFinished());
+                _bus.Publish(new CupOfTeaPrepared());
             }
         }
     }
 	```
 
-This class is responsible to do the work. As you can see, as soon as a cup of tea is finished an event is sent on the bus.
+This class is responsible doing the work. As you can see, as soon as a cup of tea is finished an event is published on the bus.
 
 ### Send your command 
-The MakeTeaService will receive commands from other applications. They can be sent by console applications, Winforms or WPF applications, other services or even from itself! 
+The `MakeTeaService` will receive commands from other applications. They can be sent by console applications, Winforms, WPF applications, other services or even from itself! 
 To keep this example simple we will create a console application.
 
-1. Create a new console application called TeaConsoleClient
+1. Create a new console application called `TeaConsoleClient`
 2. Add the Zebus NuGet package
-3. Add a reference to the MakeTeaService.Messages project
-4. Replace your program by :
+3. Add a reference to the `MakeTeaService.Messages` project
+4. Replace your program with :
     ```cs
     class Program
     {
@@ -185,7 +185,7 @@ You can now test if your service behaves as expected.
 
 1. Create a new console application called CupOfTeaReceiverConsole
 2. Add the Zebus NuGet package
-3. Add a reference to the MakeTeaService.Messages project
+3. Add a reference to the `MakeTeaService.Messages` project
 4. Replace your program by :
     ```cs
         class Program
@@ -199,18 +199,18 @@ You can now test if your service behaves as expected.
                                              .WithConfiguration("tcp://localhost:129", "Demo")
                                              .WithPeerId("CupOfTeaReceiverConsole.*");
 
-            var bus = busFactory.CreateAndStartBus();
-
-            Console.ReadLine();
-            bus.Dispose();
+            using (var bus = busFactory.CreateAndStartBus())
+            {
+                Console.ReadLine();
+            }
         }
     }
 	```
-5. Create a new class CupOFTeaFinishedHandler
+5. Create a `CupOfTeaPreparedHandler` class
     ```cs
-    public class CupOfTeaFinishedHandler : IMessageHandler<CupOfTeaFinished>
+    public class CupOfTeaPreparedHandler : IMessageHandler<CupOfTeaPrepared>
     {
-        public void Handle(CupOfTeaFinished message)
+        public void Handle(CupOfTeaPrepared message)
         {
              Console.WriteLine("A cup of tea is ready !");
         }
@@ -224,15 +224,15 @@ You can now test if your service behaves as expected.
     - TeaConsoleClient
     - CupOfTeaReceiverConsole
 
-When you hit F5 the three applications will show up.
+When you hit F5 the three applications will start.
 
 Try to press a key on the TeaConsoleClient and you should see the 3 messages displayed on the CupOfTeaReceiverConsole.
 
 ### Conclusion
 
 This concludes this Getting Started tutorial. We have seen 
-* how to create and configure a service using Zebus.TinyHost
-* how to handle commands
-* how to send a command from an application
-* how to receive events 
+* How to create and configure a service using `Zebus.TinyHost`
+* How to handle commands
+* How to send a command from an application
+* How to receive events 
 
